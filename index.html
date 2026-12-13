@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FlatLedger – Login</title>
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body class="login-page">
+  <div class="login-wrap">
+    <section class="login-brand">
+      <div class="brand-mark"><i class="bi bi-buildings"></i></div>
+      <h1>FlatLedger</h1>
+      <p class="lead">Rent, service charges, prepaid meters and utility bills of your building — in one place.</p>
+      <ul class="brand-points">
+        <li><i class="bi bi-lightning-charge"></i> Check remaining prepaid electricity units online</li>
+        <li><i class="bi bi-droplet"></i> Fair split of shared water &amp; generator costs</li>
+        <li><i class="bi bi-phone"></i> Pay with bKash / Nagad and get instant receipts</li>
+        <li><i class="bi bi-bell"></i> SMS &amp; email reminders before bills are due</li>
+      </ul>
+      <p class="small opacity-75 mb-0">CSE 347 project prototype · provider and payment data are simulated</p>
+    </section>
+
+    <section class="login-form">
+      <h2 class="h4 mb-1">Welcome back</h2>
+      <p class="text-muted mb-4">Log in to your FlatLedger account</p>
+      <form id="loginForm" novalidate>
+        <div class="mb-3">
+          <label class="form-label" for="email">Email</label>
+          <input class="form-control form-control-lg" id="email" type="email" placeholder="you@example.com" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="password">Password</label>
+          <input class="form-control form-control-lg" id="password" type="password" placeholder="••••" required>
+        </div>
+        <div id="loginError" class="alert alert-danger py-2 d-none"></div>
+        <button class="btn btn-primary btn-lg w-100" type="submit">Log in</button>
+      </form>
+
+      <div class="demo-title"><span>or try a demo account (password 1234)</span></div>
+      <div id="demoUsers" class="demo-grid"></div>
+    </section>
+  </div>
+  <script src="js/common.js"></script>
+  <script>
+    if (FL.user()) location.href = 'app.html';
+    const ROLE_ICON = { manager: 'bi-person-badge', tenant: 'bi-house-door', flat_owner: 'bi-key', shop_owner: 'bi-shop' };
+
+    async function login(email, password) {
+      const box = document.getElementById('loginError');
+      box.classList.add('d-none');
+      try {
+        const u = await FL.api('/login', { method: 'POST', body: { email, password } });
+        FL.setUser(u);
+        location.href = 'app.html';
+      } catch (e) { box.textContent = e.message; box.classList.remove('d-none'); }
+    }
+    document.getElementById('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      login(document.getElementById('email').value.trim(), document.getElementById('password').value);
+    });
+    FL.api('/demo-users').then(list => {
+      document.getElementById('demoUsers').innerHTML = list.map(u => `
+        <button class="demo-user" data-email="${FL.esc(u.email)}">
+          <i class="bi ${ROLE_ICON[u.role]}"></i>
+          <span><b>${FL.esc(u.name)}</b><small>${FL.ROLE[u.role]}</small></span>
+        </button>`).join('');
+      document.querySelectorAll('.demo-user').forEach(b => b.addEventListener('click', () => login(b.dataset.email, '1234')));
+    }).catch(() => {
+      document.getElementById('demoUsers').innerHTML = '<div class="text-danger small">Cannot reach the server. Is "npm start" running?</div>';
+    });
+  </script>
+</body>
+</html>

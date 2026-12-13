@@ -1,0 +1,16 @@
+{
+  "name": "flatledger",
+  "version": "1.0.0",
+  "description": "FlatLedger - building billing and utility management demo (CSE 347 project)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "reset-db": "node db/reset.js"
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.3",
+    "bootstrap-icons": "^1.11.3",
+    "express": "^4.21.2",
+    "mysql2": "^3.11.0"
+  }
+}
